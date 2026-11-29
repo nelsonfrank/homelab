@@ -65,17 +65,14 @@ hostPath:
 Edit `01-configmap-and-secrets.yaml` with your preferred timezone and pre-configured API keys if applicable.
 
 ### 3. Deploy to the Cluster
-Deploy using `kubectl apply` with the provided `kustomization.yaml`:
+Deploy using `kubectl apply -k` with the provided `kustomization.yaml` (do not use `kubectl apply -f .`, which fails on `kustomization.yaml`):
 
 ```bash
-# From this directory:
-kubectl apply -k .
+# Preview the rendered manifests (optional):
+kubectl kustomize .
 
-# Or using standard file apply:
-kubectl apply -f 00-namespace.yaml
-kubectl apply -f 01-configmap-and-secrets.yaml
-kubectl apply -f 02-storage.yaml
-kubectl apply -f .
+# Deploy from this directory:
+kubectl apply -k .
 ```
 
 ### 4. Verify Pod & Service Status
