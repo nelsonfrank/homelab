@@ -19,9 +19,25 @@ spec:
         app.kubernetes.io/name: profilarr
         app.kubernetes.io/part-of: media-stack
     spec:
+      enableServiceLinks: false
+      securityContext:
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
       containers:
         - name: profilarr
           image: santiagosayshey/profilarr:latest
+          # Bypass gosu in entrypoint.sh (which hangs on this node) and launch gunicorn directly as 1000:1000
+          command:
+            - gunicorn
+            - --bind
+            - 0.0.0.0:6868
+            - --timeout
+            - "600"
+            - "app.main:create_app()"
+          env:
+            - name: HOME
+              value: /config
           envFrom:
             - configMapRef:
                 name: media-common-env
