@@ -12,6 +12,7 @@ metadata:
     type: local-storage
     app.kubernetes.io/part-of: media-stack
 spec:
+  storageClassName: ""
   capacity:
     storage: 1Ti
   accessModes:
@@ -29,6 +30,7 @@ metadata:
   labels:
     app.kubernetes.io/part-of: media-stack
 spec:
+  storageClassName: ""
   accessModes:
     - ReadWriteMany
   resources:
