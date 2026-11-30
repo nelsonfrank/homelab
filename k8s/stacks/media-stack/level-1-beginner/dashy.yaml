@@ -1,3 +1,135 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: dashy-conf
+  namespace: media
+  labels:
+    app.kubernetes.io/name: dashy
+    app.kubernetes.io/part-of: media-stack
+data:
+  conf.yml: |
+    pageInfo:
+      title: Homelab Media Stack
+      description: Kubernetes Media Automation & Streaming Dashboard
+      footerText: Running on Kubernetes (k3s)
+      navLinks:
+        - title: Dashy Docs
+          path: https://dashy.to/docs/
+          target: newtab
+        - title: TRaSH Guides
+          path: https://trash-guides.info/
+          target: newtab
+        - title: Servarr Wiki
+          path: https://wiki.servarr.com/
+          target: newtab
+
+    appConfig:
+      theme: one-dark
+      layout: auto
+      iconSize: medium
+      language: en
+      startingView: default
+      defaultOpeningMethod: newtab
+      statusCheck: true
+      statusCheckInterval: 60
+      statusCheckAllowInsecure: false
+      enableServiceWorker: false
+      # Security hardening: treat Kubernetes ConfigMap as single source of truth
+      preventWriteToDisk: true
+      preventLocalSave: true
+      disableConfiguration: true
+
+    sections:
+      - name: Media Streaming & Requests
+        icon: fas fa-film
+        displayData:
+          sortBy: default
+          cols: 1
+          collapsed: false
+        items:
+          - title: Emby
+            description: Media server for movies & TV shows
+            icon: hl-emby
+            url: http://192.168.100.15:30896
+            statusCheck: true
+            statusCheckUrl: http://emby:8096
+          - title: Jellyseerr
+            description: Media discovery & request manager
+            icon: hl-jellyseerr
+            url: http://192.168.100.15:30505
+            statusCheck: true
+            statusCheckUrl: http://jellyseerr:5055
+          - title: Stremio
+            description: Streaming media server
+            icon: hl-stremio
+            url: http://192.168.100.15:31470
+            statusCheck: true
+            statusCheckUrl: http://stremio:11470
+
+      - name: Media Automation (*Arr Stack)
+        icon: fas fa-robot
+        displayData:
+          sortBy: default
+          cols: 1
+          collapsed: false
+        items:
+          - title: Sonarr
+            description: TV series PVR & automation
+            icon: hl-sonarr
+            url: http://192.168.100.15:30898
+            statusCheck: true
+            statusCheckUrl: http://sonarr:8989
+          - title: Radarr
+            description: Movie collection & automation
+            icon: hl-radarr
+            url: http://192.168.100.15:30787
+            statusCheck: true
+            statusCheckUrl: http://radarr:7878
+          - title: Prowlarr
+            description: Indexer manager for *Arr apps
+            icon: hl-prowlarr
+            url: http://192.168.100.15:30969
+            statusCheck: true
+            statusCheckUrl: http://prowlarr:9696
+          - title: Bazarr
+            description: Automatic subtitle management
+            icon: hl-bazarr
+            url: http://192.168.100.15:30676
+            statusCheck: true
+            statusCheckUrl: http://bazarr:6767
+          - title: Profilarr
+            description: Quality profile & custom format sync
+            icon: fas fa-sliders-h
+            url: http://192.168.100.15:30686
+            statusCheck: true
+            statusCheckUrl: http://profilarr:6868
+
+      - name: Download Clients & Utilities
+        icon: fas fa-download
+        displayData:
+          sortBy: default
+          cols: 1
+          collapsed: false
+        items:
+          - title: qBittorrent
+            description: BitTorrent download client
+            icon: hl-qbittorrent
+            url: http://192.168.100.15:30880
+            statusCheck: true
+            statusCheckUrl: http://qbittorrent:8080
+          - title: SABnzbd
+            description: Usenet download client
+            icon: hl-sabnzbd
+            url: http://192.168.100.15:30881
+            statusCheck: true
+            statusCheckUrl: http://sabnzbd:8080
+          - title: QUI
+            description: Autobrr web interface
+            icon: hl-autobrr
+            url: http://192.168.100.15:30747
+            statusCheck: true
+            statusCheckUrl: http://qui:7476
+---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -19,26 +151,66 @@ spec:
         app.kubernetes.io/name: dashy
         app.kubernetes.io/part-of: media-stack
     spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
       containers:
         - name: dashy
-          image: lissy93/dashy:latest
+          image: lissy93/dashy:4.10.0
+          imagePullPolicy: IfNotPresent
           env:
             - name: NODE_ENV
               value: "production"
-            - name: UID
-              value: "568"
-            - name: GID
-              value: "568"
           ports:
             - name: http
               containerPort: 8080
+              protocol: TCP
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+          livenessProbe:
+            httpGet:
+              path: /
+              port: http
+            initialDelaySeconds: 20
+            periodSeconds: 15
+            timeoutSeconds: 5
+          readinessProbe:
+            httpGet:
+              path: /
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            timeoutSeconds: 5
           volumeMounts:
             - name: config
-              mountPath: /app/user-data/
+              mountPath: /app/user-data
+              readOnly: true
+            - name: tmp
+              mountPath: /tmp
       volumes:
         - name: config
-          persistentVolumeClaim:
-            claimName: dashy-config
+          configMap:
+            name: dashy-conf
+            defaultMode: 0444
+        - name: tmp
+          emptyDir:
+            sizeLimit: 64Mi
 ---
 apiVersion: v1
 kind: Service
@@ -55,5 +227,6 @@ spec:
   ports:
     - name: http
       port: 8080
-      targetPort: 8080
+      targetPort: http
       nodePort: 30400
+      protocol: TCP
