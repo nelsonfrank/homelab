@@ -50,19 +50,19 @@ data:
           - title: Emby
             description: Media server for movies & TV shows
             icon: hl-emby
-            url: http://192.168.100.15:30896
+            url: http://192.168.0.55:30896
             statusCheck: true
             statusCheckUrl: http://emby:8096
           - title: Jellyseerr
             description: Media discovery & request manager
             icon: hl-jellyseerr
-            url: http://192.168.100.15:30505
+            url: http://192.168.0.55:30505
             statusCheck: true
             statusCheckUrl: http://jellyseerr:5055
           - title: Stremio
             description: Streaming media server
             icon: hl-stremio
-            url: http://192.168.100.15:31470
+            url: http://192.168.0.55:31470
             statusCheck: true
             statusCheckUrl: http://stremio:11470
 
@@ -76,31 +76,31 @@ data:
           - title: Sonarr
             description: TV series PVR & automation
             icon: hl-sonarr
-            url: http://192.168.100.15:30898
+            url: http://192.168.0.55:30898
             statusCheck: true
             statusCheckUrl: http://sonarr:8989
           - title: Radarr
             description: Movie collection & automation
             icon: hl-radarr
-            url: http://192.168.100.15:30787
+            url: http://192.168.0.55:30787
             statusCheck: true
             statusCheckUrl: http://radarr:7878
           - title: Prowlarr
             description: Indexer manager for *Arr apps
             icon: hl-prowlarr
-            url: http://192.168.100.15:30969
+            url: http://192.168.0.55:30969
             statusCheck: true
             statusCheckUrl: http://prowlarr:9696
           - title: Bazarr
             description: Automatic subtitle management
             icon: hl-bazarr
-            url: http://192.168.100.15:30676
+            url: http://192.168.0.55:30676
             statusCheck: true
             statusCheckUrl: http://bazarr:6767
           - title: Profilarr
             description: Quality profile & custom format sync
             icon: fas fa-sliders-h
-            url: http://192.168.100.15:30686
+            url: http://192.168.0.55:30686
             statusCheck: true
             statusCheckUrl: http://profilarr:6868
 
@@ -114,19 +114,19 @@ data:
           - title: qBittorrent
             description: BitTorrent download client
             icon: hl-qbittorrent
-            url: http://192.168.100.15:30880
+            url: http://192.168.0.55:30880
             statusCheck: true
             statusCheckUrl: http://qbittorrent:8080
           - title: SABnzbd
             description: Usenet download client
             icon: hl-sabnzbd
-            url: http://192.168.100.15:30881
+            url: http://192.168.0.55:30881
             statusCheck: true
             statusCheckUrl: http://sabnzbd:8080
           - title: QUI
             description: Autobrr web interface
             icon: hl-autobrr
-            url: http://192.168.100.15:30747
+            url: http://192.168.0.55:30747
             statusCheck: true
             statusCheckUrl: http://qui:7476
 ---
