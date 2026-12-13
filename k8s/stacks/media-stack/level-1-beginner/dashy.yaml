@@ -135,6 +135,20 @@ data:
             url: http://__NODE_IP__:30747
             statusCheck: true
             statusCheckUrl: http://qui:7476
+
+      - name: Cluster Management
+        icon: fas fa-cubes
+        displayData:
+          sortBy: default
+          cols: 1
+          collapsed: false
+        items:
+          - title: Portainer
+            description: Kubernetes cluster & pod management UI
+            icon: hl-portainer
+            url: https://__NODE_IP__:30779
+            statusCheck: true
+            statusCheckUrl: http://portainer.portainer.svc.cluster.local:9000/api/system/status
 ---
 apiVersion: apps/v1
 kind: Deployment
