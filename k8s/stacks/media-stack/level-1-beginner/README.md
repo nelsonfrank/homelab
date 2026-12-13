@@ -32,6 +32,7 @@ Access any web UI by navigating to `http://<YOUR_KUBERNETES_NODE_IP>:<NODE_PORT>
 | **Bazarr** | `6767` | `NodePort` | `30676` | Subtitles manager |
 | **Jellyseerr** | `5055` | `NodePort` | `30505` | Media request platform |
 | **Emby** | `8096` / `8920` | `NodePort` | `30896` / `30920` | Media streaming server |
+| **Jellyfin** | `8096` / `8920` | `NodePort` | `30996` / `30921` | Open-source media streaming server |
 | **Profilarr** | `6868` | `NodePort` | `30686` | Profile sync utility |
 | **QUI** | `7476` | `NodePort` | `30747` | Autobrr Web UI |
 | **FlareSolverr** | `8191` | `ClusterIP` | *Internal Only* | Cloudflare bypass proxy |
@@ -49,6 +50,7 @@ Within the `media` namespace, applications communicate directly using Kubernetes
 - **Sonarr/Radarr to SABnzbd**: `http://sabnzbd:8080`
 - **Prowlarr to FlareSolverr**: `http://flaresolverr:8191`
 - **Jellyseerr to Emby**: `http://emby:8096`
+- **Jellyseerr to Jellyfin**: `http://jellyfin:8096`
 
 ---
 
