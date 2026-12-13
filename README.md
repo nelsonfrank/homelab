@@ -9,6 +9,7 @@ The project is organized into infrastructure configurations for both Portainer a
 - `portainer/stacks/`: Contains Docker Compose files for various service groups.
   - `media-stack/`: A comprehensive stack for media management, downloading, and streaming.
 - `k8s/stacks/`: Kubernetes manifests for running the services in a cluster.
+  - `portainer/`: [Portainer CE](k8s/stacks/portainer/) cluster management UI (`portainer` namespace, RBAC, PVC, and NodePort access).
   - `media-stack/`:
     - [level-1-beginner/](k8s/stacks/media-stack/level-1-beginner/): Complete working manifests for Level 1 implementation (Deployments, Services, PVCs, ConfigMaps).
     - [level-2-intermediate/](k8s/stacks/media-stack/level-2-intermediate/): Production homelab setup with Ingress routing, Kustomize base & overlays, dynamic RWX storage, health probes, and securityContext.
