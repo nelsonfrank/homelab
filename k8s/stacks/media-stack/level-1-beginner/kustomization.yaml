@@ -17,6 +17,7 @@ resources:
   - bazarr.yaml
   - jellyseerr.yaml
   - emby.yaml
+  - jellyfin.yaml
   - unpackerr.yaml
   - profilarr.yaml
   - qui.yaml
