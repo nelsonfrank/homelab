@@ -215,19 +215,25 @@ data:
       title: Homelab Media Stack
     # ... full YAML configuration file ...
 ```
-Then mounted in the Pod spec:
+Then an `initContainer` (`render-dashy-config`) reads the node's IP via the **Kubernetes Downward API** (`status.hostIP`), substitutes `__NODE_IP__` in `conf.yml`, and writes the rendered file to a shared `emptyDir` mounted read-only in Dashy at `/app/user-data`:
 ```yaml
-volumeMounts:
-  - name: config
-    mountPath: /app/user-data
-    readOnly: true
-volumes:
-  - name: config
-    configMap:
-      name: dashy-conf
-      defaultMode: 0444
+initContainers:
+  - name: render-dashy-config
+    image: busybox:1.36
+    env:
+      - name: NODE_IP
+        valueFrom:
+          fieldRef:
+            fieldPath: status.hostIP
+    command: ["sh", "-c", 'sed "s/__NODE_IP__/${NODE_IP}/g" /template/conf.yml > /rendered/conf.yml']
+    volumeMounts:
+      - name: config-template
+        mountPath: /template
+        readOnly: true
+      - name: config-rendered
+        mountPath: /rendered
 ```
-Kubernetes turns every key in `dashy-conf` into a file inside `/app/user-data/` (creating `/app/user-data/conf.yml` with read-only permissions `0444`). Dashy's config is now **immutable and version-controlled**—the ConfigMap is the single source of truth.
+Dashy then mounts `config-rendered` at `/app/user-data` (`readOnly: true`). Its config stays **immutable and version-controlled** with zero hardcoded IPs!
 
 ---
 
@@ -562,9 +568,9 @@ Every Service gets a DNS record managed automatically by CoreDNS:
 Look at how [`dashy.yaml`](../k8s/stacks/media-stack/level-1-beginner/dashy.yaml) uses **both** external NodePort URLs and internal CoreDNS URLs on the exact same tile:
 ```yaml
 - title: Sonarr
-  url: http://192.168.0.55:30898      # Opened by YOUR browser (external NodePort)
+  url: http://__NODE_IP__:30898      # Replaced with status.hostIP at Pod start (opened by YOUR browser)
   statusCheck: true
-  statusCheckUrl: http://sonarr:8989  # Checked by the Dashy Pod (internal CoreDNS)
+  statusCheckUrl: http://sonarr:8989 # Checked by the Dashy Pod (internal CoreDNS)
 ```
 Your laptop's browser cannot resolve `http://sonarr:8989`, so `url` uses the node IP and NodePort. Meanwhile, Dashy's backend status checker runs *inside* the `media` namespace, so `statusCheckUrl` uses the fast, internal ClusterIP DNS name `http://sonarr:8989`!
 
@@ -695,12 +701,11 @@ sudo chown -R 1000:1000 /mnt/storage/media
 ```
 *(If your media lives at a different path, update `spec.hostPath.path` in [`02-storage.yaml`](../k8s/stacks/media-stack/level-1-beginner/02-storage.yaml).)*
 
-### Step 2: Customize ConfigMap, Secrets & Dashy Node IP
+### Step 2: Customize ConfigMap & Secrets
 1. Open [`01-configmap-and-secrets.yaml`](../k8s/stacks/media-stack/level-1-beginner/01-configmap-and-secrets.yaml):
    - Set `TZ` and `TIMEZONE` to your local timezone (e.g., `Europe/London`, `America/New_York`).
    - Leave the placeholder API keys for now—you will generate real keys in Sonarr/Radarr after first boot and update this Secret.
-2. Open [`dashy.yaml`](../k8s/stacks/media-stack/level-1-beginner/dashy.yaml):
-   - Replace `192.168.0.55` with your Kubernetes node's actual LAN IP address.
+2. *(Optional)* No IP edit is needed in [`dashy.yaml`](../k8s/stacks/media-stack/level-1-beginner/dashy.yaml)—its `initContainer` automatically injects the node's `status.hostIP` into every `__NODE_IP__` link at startup.
 
 ### Step 3: Preview the Rendered Manifests
 ```bash
