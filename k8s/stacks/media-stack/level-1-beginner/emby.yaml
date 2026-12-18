@@ -28,17 +28,38 @@ spec:
             - name: GID
               value: "100"
             - name: GIDLIST
-              value: "100"
+              value: "100,44,991"
             - name: TZ
               valueFrom:
                 configMapKeyRef:
                   name: media-common-env
                   key: TZ
+          securityContext:
+            privileged: true
           ports:
             - name: http
               containerPort: 8096
             - name: https
               containerPort: 8920
+          readinessProbe:
+            httpGet:
+              path: /System/Ping
+              port: 8096
+            initialDelaySeconds: 20
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /System/Ping
+              port: 8096
+            initialDelaySeconds: 40
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: 250m
+              memory: 512Mi
+            limits:
+              cpu: 4000m
+              memory: 4Gi
           volumeMounts:
             - name: config
               mountPath: /config
@@ -48,6 +69,8 @@ spec:
             - name: media
               mountPath: /mnt/share2
               subPath: movies
+            - name: dri
+              mountPath: /dev/dri
       volumes:
         - name: config
           persistentVolumeClaim:
@@ -55,6 +78,10 @@ spec:
         - name: media
           persistentVolumeClaim:
             claimName: pvc-media-data
+        - name: dri
+          hostPath:
+            path: /dev/dri
+            type: Directory
 ---
 apiVersion: v1
 kind: Service

@@ -19,22 +19,49 @@ spec:
         app.kubernetes.io/name: jellyfin
         app.kubernetes.io/part-of: media-stack
     spec:
+      securityContext:
+        supplementalGroups:
+          - 44
+          - 991
       containers:
         - name: jellyfin
           image: lscr.io/linuxserver/jellyfin:latest
           envFrom:
             - configMapRef:
                 name: media-common-env
+          securityContext:
+            privileged: true
           ports:
             - name: http
               containerPort: 8096
             - name: https
               containerPort: 8920
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8096
+            initialDelaySeconds: 20
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8096
+            initialDelaySeconds: 40
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: 250m
+              memory: 512Mi
+            limits:
+              cpu: 4000m
+              memory: 4Gi
           volumeMounts:
             - name: config
               mountPath: /config
             - name: data
               mountPath: /data
+            - name: dri
+              mountPath: /dev/dri
       volumes:
         - name: config
           persistentVolumeClaim:
@@ -42,6 +69,10 @@ spec:
         - name: data
           persistentVolumeClaim:
             claimName: pvc-media-data
+        - name: dri
+          hostPath:
+            path: /dev/dri
+            type: Directory
 ---
 apiVersion: v1
 kind: Service
