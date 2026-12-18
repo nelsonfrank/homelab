@@ -59,8 +59,8 @@ data:
             url: http://__NODE_IP__:30996
             statusCheck: true
             statusCheckUrl: http://jellyfin:8096
-          - title: Jellyseerr
-            description: Media discovery & request manager
+          - title: Seerr
+            description: Media discovery & request manager (Jellyseerr successor)
             icon: hl-jellyseerr
             url: http://__NODE_IP__:30505
             statusCheck: true
